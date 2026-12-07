@@ -883,109 +883,106 @@
       </div>
 
       <!-- Single Full-Sheet Resume Image Card -->
-      <div class="max-w-4xl mx-auto bg-white rounded-3xl border border-pink-200/90 shadow-lg shadow-pink-100/70 overflow-hidden print-break-inside-avoid">
-        <div onclick="openResumeLightbox()" class="relative group cursor-zoom-in bg-white">
-          <img id="resume-sheet-image"
-               src="./Thanarat_Muangthong_FlowCV_Resume_2026-12-07 (1).jpg"
-               onerror="handleResumeImgError(this)"
-               alt="Resume - Thanarat Muangthong"
-               class="w-full h-auto block select-none" />
-          <div class="no-print absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity px-3.5 py-2 rounded-full bg-[#3a1627]/85 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
-            <i class="fa-solid fa-expand text-pink-300"></i>
-            <span>คลิกเพื่อขยายรูปเต็มหน้าจอ</span>
-          </div>
-        </div>
-      </div>
-    </section>
+      // วาดรูปโปรไฟล์แบบ Cover (ไม่บีบ/ไม่ยืด) และจัดชิดขอบบน
+      function drawCoverPhoto(img, dx, dy, dWidth, dHeight) {
+        const sRatio = img.naturalWidth / img.naturalHeight;
+        const dRatio = dWidth / dHeight;
+        let sx = 0, sy = 0, sWidth = img.naturalWidth, sHeight = img.naturalHeight;
 
-    <!-- 5. CERTIFICATES & ACHIEVEMENTS (4 EMBEDDED CERTIFICATE IMAGES) -->
-    <section id="certificates" class="space-y-5">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-pink-600">Verified Certificates &amp; Achievements</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">เกียรติบัตรและวุฒิบัตร (4 ฉบับ)</h2>
-          <p class="text-xs text-slate-500 mt-1">
-            คลิกที่รูปเกียรติบัตรแต่ละใบเพื่อขยายดูแบบเต็มหน้าจอ หรือกดดาวน์โหลดเป็นไฟล์รูปภาพ / PDF ได้ทันที
-          </p>
-        </div>
-      </div>
+        if (sRatio > dRatio) {
+          sWidth = img.naturalHeight * dRatio;
+          sx = (img.naturalWidth - sWidth) / 2;
+        } else {
+          sHeight = img.naturalWidth / dRatio;
+          sy = 0; // ชิดขอบบนเพื่อไม่ให้ตัดศีรษะ
+        }
+        ctx.drawImage(img, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight);
+      }
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Certificate 1: AI Tech Startup.jpg -->
-        <div onclick="openCertImageModal('ai-startup')"
-             class="group cursor-pointer bg-white rounded-2xl border border-pink-200/90 shadow-sm shadow-pink-100/40 hover:shadow-lg hover:border-pink-400 transition-all overflow-hidden print-break-inside-avoid">
-          <div class="relative aspect-[4/3] bg-slate-100 border-b border-pink-100 overflow-hidden">
-            <img id="cert-img-ai-startup"
-                 src="./AI Tech Startup.jpg"
-                 onerror="handleCertImgError('ai-startup', this)"
-                 alt="เกียรติบัตร AI TECH STARTUP - ธนรัตน์ เมืองทอง"
-                 class="w-full h-full object-contain bg-white group-hover:scale-[1.02] transition-transform duration-300" />
-            <div class="no-print absolute inset-0 bg-[#3a1627]/0 group-hover:bg-[#3a1627]/30 transition-colors flex items-center justify-center">
-              <span class="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-bold shadow-lg">
-                <i class="fa-solid fa-magnifying-glass-plus text-pink-600"></i>
-                <span>ขยายดูเกียรติบัตรเต็มจอ</span>
-              </span>
-            </div>
-            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#3a1627]/85 text-white text-[10px] font-bold shadow-xs">
-              PSRU-20260815-0379
-            </span>
-          </div>
-          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white">
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-900 truncate group-hover:text-pink-600 transition-colors">AI Tech Startup</h3>
-              <p class="text-xs text-slate-500 truncate">มรภ.พิบูลสงคราม • iDT • AIAT (15 สิงหาคม 2569)</p>
-            </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-50 text-pink-700 group-hover:bg-pink-500 group-hover:text-white text-xs font-bold shrink-0 transition-colors">
-              <i class="fa-solid fa-expand"></i>
-              <span>ดูเต็มจอ</span>
-            </span>
-          </div>
-        </div>
+      const heroImg = document.getElementById('profile-photo');
+      let photoDrawn = false;
+      if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+        try {
+          drawCoverPhoto(heroImg, photoX, photoY, photoW, photoH);
+          photoDrawn = true;
+        } catch (err) {}
+      }
+      if (!photoDrawn) {
+        const fallbackImg = new Image();
+        fallbackImg.src = EMBEDDED_STUDENT_PHOTO;
+        await new Promise((r) => {
+          fallbackImg.onload = r;
+          fallbackImg.onerror = r;
+        });
+        drawCoverPhoto(fallbackImg, photoX, photoY, photoW, photoH);
+      }
 
-        <!-- Certificate 2: PythonEssentials1Update20260313-33-ev8vx8 (2).jpg -->
-        <div onclick="openCertImageModal('cisco-python')"
-             class="group cursor-pointer bg-white rounded-2xl border border-pink-200/90 shadow-sm shadow-pink-100/40 hover:shadow-lg hover:border-pink-400 transition-all overflow-hidden print-break-inside-avoid">
-          <div class="relative aspect-[4/3] bg-slate-100 border-b border-pink-100 overflow-hidden">
-            <img id="cert-img-cisco-python"
-                 src="./PythonEssentials1Update20260313-33-ev8vx8 (2).jpg"
-                 onerror="handleCertImgError('cisco-python', this)"
-                 alt="Statement of Achievement - Python Essentials 1 - Thanarat Muangthong"
-                 class="w-full h-full object-contain bg-white group-hover:scale-[1.02] transition-transform duration-300" />
-            <div class="no-print absolute inset-0 bg-[#3a1627]/0 group-hover:bg-[#3a1627]/30 transition-colors flex items-center justify-center">
-              <span class="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-bold shadow-lg">
-                <i class="fa-solid fa-magnifying-glass-plus text-pink-600"></i>
-                <span>ขยายดูเกียรติบัตรเต็มจอ</span>
-              </span>
-            </div>
-            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-sky-700/90 text-white text-[10px] font-bold shadow-xs">
-              Cisco • Python Institute
-            </span>
-          </div>
-          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white">
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-900 truncate group-hover:text-pink-600 transition-colors">Python Essentials 1</h3>
-              <p class="text-xs text-slate-500 truncate">Cisco Networking Academy • OpenEDG Python Institute (Mar 13, 2026)</p>
-            </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-50 text-pink-700 group-hover:bg-pink-500 group-hover:text-white text-xs font-bold shrink-0 transition-colors">
-              <i class="fa-solid fa-expand"></i>
-              <span>ดูเต็มจอ</span>
-            </span>
-          </div>
-        </div>
+      let sy = 344;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px Poppins, Anuphan, sans-serif';
+      ctx.fillText('SUMMARY', 48, sy);
+      ctx.fillRect(48, sy + 9, sideW - 96, 2);
+      sy += 34;
 
-        <!-- Certificate 3: training.fortinet.jpg -->
-        <div onclick="openCertImageModal('fortinet')"
-             class="group cursor-pointer bg-white rounded-2xl border border-pink-200/90 shadow-sm shadow-pink-100/40 hover:shadow-lg hover:border-pink-400 transition-all overflow-hidden print-break-inside-avoid">
-          <div class="relative aspect-[4/3] bg-slate-100 border-b border-pink-100 overflow-hidden">
-            <img id="cert-img-fortinet"
-                 src="./training.fortinet.jpg"
-                 onerror="handleCertImgError('fortinet', this)"
-                 alt="Fortinet Training Institute - Getting Started in Cybersecurity 3.0 - Thanarat Muangthong"
-                 class="w-full h-full object-contain bg-white group-hover:scale-[1.02] transition-transform duration-300" />
-            <div class="no-print absolute inset-0 bg-[#3a1627]/0 group-hover:bg-[#3a1627]/30 transition-colors flex items-center justify-center">
-              <span class="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-bold shadow-lg">
-                <i class="fa-solid fa-magnifying-glass-plus text-pink-600"></i>
-                <span>ขยายดูเกียรติบัตรเต็มจอ</span>
+      // ใช้ฟังก์ชันตัดคำอัตโนมัติให้ข้อความพอดีกรอบสีน้ำเงินด้านซ้าย ไม่ล้นทะลุขอบ
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '14.5px Anuphan, Poppins, sans-serif';
+      const summaryText = 'นักศึกษาชั้นปีที่ 4 สาขาวิศวกรรมคอมพิวเตอร์ เอก Robot & Automation มหาวิทยาลัยราชภัฏพิบูลสงคราม มีประสบการณ์ในการพัฒนาโครงงานโดยใช้ Python, Computer Vision และ IoT มีความสนใจด้านเทคโนโลยี AI และระบบอัตโนมัติ พร้อมเรียนรู้เทคโนโลยีใหม่ ๆ พัฒนาทักษะและประยุกต์ใช้ความรู้ในการปฏิบัติงานจริง รวมถึงพร้อมทำงานร่วมกับผู้อื่นและพัฒนาตนเองในสภาพแวดล้อมในการทำงาน';
+      sy = drawWrappedCanvasText(ctx, summaryText, 48, sy, sideW - 96, 23);
+
+      sy += 20;
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '14.5px Poppins, Anuphan, sans-serif';
+      const contacts = [
+        '✉  thanarat2069@gmail.com',
+        '☎  0823189268',
+        '⌘  github.com/thanarat0469-ctrl',
+        '🌐 thanarat0469-ctrl.github.io/cv.html',
+        '◎  thxnxrxtxz',
+        '💬 toeyty_2069'
+      ];
+      contacts.forEach((c) => {
+        ctx.fillText(c, 48, sy);
+        sy += 28;
+      });
+
+      sy += 22;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px Poppins, Anuphan, sans-serif';
+      ctx.fillText('HARD SKILLS', 48, sy);
+      ctx.fillRect(48, sy + 9, sideW - 96, 2);
+      sy += 36;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '15px Poppins, Anuphan, sans-serif';
+      [
+        '•  Python Programming',
+        '•  HTML/CSS/JavaScript',
+        '•  Microcontroller Programming',
+        '•  Microsoft Office',
+        '•  AI Systems',
+        '•  Computer Vision'
+      ].forEach((skill) => {
+        ctx.fillText(skill, 48, sy);
+        sy += 27;
+      });
+
+      sy += 22;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px Poppins, Anuphan, sans-serif';
+      ctx.fillText('SOFT SKILLS', 48, sy);
+      ctx.fillRect(48, sy + 9, sideW - 96, 2);
+      sy += 36;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '15px Anuphan, Poppins, sans-serif';
+      [
+        '•  ปรับตัวง่าย',
+        '•  เรียนรู้อย่างต่อเนื่อง',
+        '•  มีความรับผิดชอบและตรงต่อเวลา',
+        '•  มีการทำงานเป็นทีม'
+      ].forEach((soft) => {
+        ctx.fillText(soft, 48, sy);
+        sy += 27;
+      });
               </span>
             </div>
             <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-red-600/90 text-white text-[10px] font-bold shadow-xs">
